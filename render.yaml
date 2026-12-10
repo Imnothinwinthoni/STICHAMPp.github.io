@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sti-champ
+    runtime: python
+    plan: free
+    buildCommand: python -m compileall -q .
+    startCommand: python app.py
+    healthCheckPath: /health
+    envVars:
+      - key: STI_HOST
+        value: 0.0.0.0

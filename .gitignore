@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.env
+.venv/
+venv/
+node_modules/
+roster.csv
+private_student_roster.csv
+data/*.csv
+!data/student_roster_template.csv
