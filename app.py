@@ -52,6 +52,21 @@ def init_db():
         c.execute('UPDATE scrimmages SET branch=? WHERE branch=?',(new_name,old_name))
         c.execute('UPDATE scrimmages SET opponent_branch=? WHERE opponent_branch=?',(new_name,old_name))
         c.execute('UPDATE leaderboard SET branch=? WHERE branch=?',(new_name,old_name))
+    # Create the first administrator only when Render environment variables are set.
+    # This avoids shipping a public, hard-coded login in the source code.
+    admin_id=os.getenv('STI_ADMIN_ID','').strip().upper()
+    admin_password=os.getenv('STI_ADMIN_PASSWORD','')
+    if admin_id and admin_password and not c.execute('SELECT 1 FROM users LIMIT 1').fetchone():
+        if len(admin_password)<10:
+            raise RuntimeError('STI_ADMIN_PASSWORD must be at least 10 characters.')
+        admin_name=os.getenv('STI_ADMIN_NAME','STI CHAMP Admin').strip() or 'STI CHAMP Admin'
+        admin_branch=os.getenv('STI_ADMIN_BRANCH','STI College Davao').strip()
+        if admin_branch not in BRANCHES:
+            raise RuntimeError('STI_ADMIN_BRANCH must match a supported STI branch.')
+        c.execute(
+            'INSERT INTO users(school_id,name,password_hash,role,branch) VALUES(?,?,?,?,?)',
+            (admin_id,admin_name,password_hash(admin_password),'admin',admin_branch)
+        )
     c.commit(); c.close()
 
 def send(h,code,payload,content='application/json; charset=utf-8',headers=None):
