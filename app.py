@@ -56,7 +56,7 @@ def init_db():
     # This avoids shipping a public, hard-coded login in the source code.
     admin_id=os.getenv('STI_ADMIN_ID','').strip().upper()
     admin_password=os.getenv('STI_ADMIN_PASSWORD','')
-    if admin_id and admin_password and not c.execute('SELECT 1 FROM users LIMIT 1').fetchone():
+    if admin_id and admin_password and not c.execute("SELECT 1 FROM users WHERE role='admin' LIMIT 1").fetchone() and not c.execute('SELECT 1 FROM users WHERE school_id=?',(admin_id,)).fetchone():
         if len(admin_password)<10:
             raise RuntimeError('STI_ADMIN_PASSWORD must be at least 10 characters.')
         admin_name=os.getenv('STI_ADMIN_NAME','STI CHAMP Admin').strip() or 'STI CHAMP Admin'
